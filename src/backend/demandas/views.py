@@ -17,11 +17,11 @@ from .constants import ITENS_PADRAO
 from .relatorio_ia import montar_rascunho
 from .models import Demanda, ItemChecklist, Evidencia
 from .indicadores import calcular_indicadores
+from .permissions import eh_gerente, demandas_visiveis, demanda_do_fiscal
 
 
 
-def eh_gerente(user):
-    return user.is_staff or user.is_superuser or user.groups.filter(name="Gerencia").exists()
+   
 
 
 def login_view(request):
@@ -47,15 +47,9 @@ def logout_view(request):
     return redirect("login")
 
 
-def demandas_visiveis(user):
-    qs = Demanda.objects.select_related("fiscal")
-    return qs if eh_gerente(user) else qs.filter(fiscal=user)
 
 
-def demanda_do_fiscal(user, numero):
-    if eh_gerente(user):
-        raise PermissionDenied("Somente o fiscal responsável pode executar esta ação.")
-    return get_object_or_404(demandas_visiveis(user), numero=numero)
+
 
 
 def em_edicao(request, demanda):
