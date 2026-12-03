@@ -1,4 +1,5 @@
-﻿"""Testes E2E das histórias da Entrega 05 usando Playwright."""
+﻿
+"""Testes E2E das histórias da Entrega 05 usando Playwright."""
 
 import os
 import re
@@ -45,49 +46,157 @@ def salvar_evidencia(page):
         "Evidência textual registrada automaticamente no teste E2E da Entrega 05."
     )
     formulario.locator('button[type="submit"]').first.click()
-    page.get_by_text("Evidência textual registrada automaticamente", exact=False).wait_for()
+    page.get_by_text(
+        "Evidência textual registrada automaticamente",
+        exact=False
+    ).wait_for()
 
 
+# US08 - Geração e persistência do relatório
 def gerar_relatorio(page):
     abrir_demanda(page, "SEI-E05-US08-RASCUNHO")
-    page.get_by_role("link", name="Revisar relatório", exact=True).click()
-    page.get_by_role("button", name=re.compile("Gerar rascunho")).click()
-    page.locator("article.paper-report").wait_for()
+
+    page.get_by_role(
+        "link", name="Revisar relatório", exact=True
+    ).click()
+
+    page.get_by_role(
+        "button", name=re.compile("Gerar rascunho")
+    ).click()
+
+    relatorio = page.locator("article.paper-report")
+    relatorio.wait_for(state="visible")
+
+    conteudo_original = relatorio.inner_text().strip()
+
+    assert conteudo_original, (
+        "O relatório gerado está vazio."
+    )
+
+    page.reload()
+    relatorio.wait_for(state="visible")
+
+    conteudo_salvo = relatorio.inner_text().strip()
+
+    assert conteudo_salvo, (
+        "O relatório não permaneceu após atualizar a página."
+    )
+
+    assert conteudo_original == conteudo_salvo, (
+        "O conteúdo do relatório foi alterado após atualizar a página."
+    )
 
 
+# US09 - Revisão e invalidação após alteração do checklist
 def revisar_relatorio_e_testar_bloqueio(page):
     abrir_demanda(page, "SEI-E05-US09-REVISAO")
     url_detalhe = page.url
-    page.get_by_role("link", name="Revisar relatório", exact=True).click()
 
-    page.locator('input[name="confirmar_revisao"]').check()
     page.get_by_role(
-        "button", name=re.compile("Confirmar revisão e liberar assinatura")
+        "link", name="Revisar relatório", exact=True
     ).click()
 
-    page.get_by_text("Revisão do relatório confirmada", exact=False).wait_for()
+    confirmacao = page.locator(
+        'input[name="confirmar_revisao"]'
+    )
+    confirmacao.check()
+
+    assert confirmacao.is_checked(), (
+        "A confirmação da revisão não foi selecionada."
+    )
+
+    page.get_by_role(
+        "button",
+        name=re.compile("Confirmar revisão e liberar assinatura")
+    ).click()
+
+    page.get_by_text(
+        "Revisão do relatório confirmada",
+        exact=False
+    ).wait_for()
 
     page.goto(url_detalhe)
     page.get_by_role("link", name="Preencher").click()
+
     primeiro_item = page.locator("fieldset.check-item").first
-    primeiro_item.locator(
+
+    resposta = primeiro_item.locator(
         'input[type="radio"][value="nao_conforme"]'
-    ).check()
-    page.get_by_role("button", name="Salvar checklist").click()
+    )
+    resposta.check()
 
-    page.get_by_role("heading", name="Checklist.").wait_for()
+    assert resposta.is_checked(), (
+        "Não foi possível alterar a resposta do checklist."
+    )
+
+    page.get_by_role(
+        "button", name="Salvar checklist"
+    ).click()
+
+    page.get_by_role(
+        "heading", name="Checklist."
+    ).wait_for()
+
     abrir_demanda(page, "SEI-E05-US09-REVISAO")
-    url_detalhe = page.url
-    page.get_by_text("Gere e revise o rascunho", exact=False).wait_for()
+
+    aviso = page.get_by_text(
+        "Gere e revise o rascunho", exact=False
+    )
+    aviso.wait_for(state="visible")
+
+    page.reload()
+    aviso.wait_for(state="visible")
+
+    botao_assinar = page.get_by_role(
+        "button",
+        name=re.compile("Assinar e concluir fiscalização")
+    )
+
+    if botao_assinar.is_visible():
+        assert not botao_assinar.is_enabled(), (
+            "A assinatura continua liberada após alterar o checklist."
+        )
 
 
+# US10 - Assinatura, conclusão e persistência do status
 def assinar_e_concluir(page):
     abrir_demanda(page, "SEI-E05-US10-ASSINATURA")
-    page.locator('input[name="confirmar"][value="sim"]').check()
+    url_detalhe = page.url
+
+    confirmacao = page.locator(
+        'input[name="confirmar"][value="sim"]'
+    )
+    confirmacao.check()
+
+    assert confirmacao.is_checked(), (
+        "A confirmação da assinatura não foi selecionada."
+    )
+
     page.get_by_role(
-        "button", name=re.compile("Assinar e concluir fiscalização")
+        "button",
+        name=re.compile("Assinar e concluir fiscalização")
     ).click()
-    page.get_by_role("heading", name="Aguardando homologação").wait_for()
+
+    status = page.get_by_role(
+        "heading", name="Aguardando homologação"
+    )
+    status.wait_for(state="visible")
+
+    page.goto(url_detalhe)
+    status.wait_for(state="visible")
+
+    page.reload()
+    status.wait_for(state="visible")
+
+    botao_assinar = page.get_by_role(
+        "button",
+        name=re.compile("Assinar e concluir fiscalização")
+    )
+
+    if botao_assinar.is_visible():
+        assert not botao_assinar.is_enabled(), (
+            "Uma fiscalização concluída permite nova assinatura."
+        )
 
 
 def consultar_indicadores(page):
@@ -208,10 +317,6 @@ def main():
     if falhas:
         raise SystemExit(1)
 
+
 if __name__ == "__main__":
     main()
-
-
-
-
-
