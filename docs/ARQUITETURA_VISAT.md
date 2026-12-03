@@ -95,3 +95,35 @@ Alterações:
 A refatoração contribui para uma arquitetura mais organizada, com responsabilidades mais bem definidas e maior facilidade de manutenção.
 
 A execução dos 86 testes existentes não apresentou falhas após as alterações.
+
+
+## Resultados dos testes de sistema
+
+Data da execução: 03/12/2026.
+
+Os testes foram executados localmente utilizando Django,
+Playwright e Chromium.
+
+| História | Funcionalidade | Resultado |
+|---|---|---|
+| US08 | Geração de rascunho do relatório | Aprovado |
+| US09 | Revisão do relatório | Aprovado |
+| US10 | Assinatura e conclusão da fiscalização | Aprovado |
+
+### Resultados gerais
+
+- Testes automatizados Django: 86 de 86 aprovados.
+- Testes de sistema Playwright: 7 de 7 aprovados.
+- Nenhuma falha registrada nessas execuções.
+
+### Evidências
+
+Foram registradas capturas de tela e vídeos da execução
+das histórias US08, US09 e US10.
+
+As evidências estão disponíveis nas pastas
+docs/evidencias e evidencias-entrega05.
+
+A execução dos testes existentes demonstrou que os
+cenários avaliados continuam funcionando após a
+refatoração das regras de permissão.
