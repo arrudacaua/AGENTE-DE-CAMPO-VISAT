@@ -170,4 +170,3 @@ foram aprimorados e executados com sucesso.
 
 As verificacoes automatizadas do GitHub Actions
 tambem foram aprovadas.
-
