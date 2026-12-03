@@ -83,12 +83,14 @@ Alterações:
 - Refatoração do arquivo views.py.
 - Validação por testes automatizados.
 
-## 9. Próximas melhorias
+## 9. Melhorias concluídas
 
-- Implementar testes de sistema da US08.
-- Implementar testes de sistema da US09.
-- Implementar testes de sistema da US10.
-- Solicitar revisão das alterações por outro integrante.
+- Aprimoramento dos testes de sistema da US08.
+- Aprimoramento dos testes de sistema da US09.
+- Aprimoramento dos testes de sistema da US10.
+- Revisão e aprovação das alterações por outro integrante.
+- Integração das alterações à branch main.
+- Documentação do diagrama arquitetural.
 
 ## 10. Conclusão
 
@@ -127,3 +129,45 @@ docs/evidencias e evidencias-entrega05.
 A execução dos testes existentes demonstrou que os
 cenários avaliados continuam funcionando após a
 refatoração das regras de permissão.
+
+## 11. Diagrama arquitetural
+
+O diagrama representa a organização do sistema VISAT,
+seguindo o padrão MVT do Django e a separação das
+responsabilidades implementada durante a refatoração.
+
+```mermaid
+flowchart TD
+    A[Usuarios: Fiscal e Gerencia] --> B[Navegador]
+    B --> C[URLs - Django]
+    C --> D[Views]
+    D --> E[Permissions]
+    D --> F[Forms]
+    D --> G[Models]
+    G --> H[(Banco SQLite)]
+    D --> I[Templates]
+    I --> B
+    J[Arquivos estaticos CSS e JS] --> I
+```
+
+### Fluxo arquitetural
+
+- O usuario acessa o sistema pelo navegador.
+- As URLs direcionam as requisicoes para as views.
+- As views processam as solicitacoes.
+- O modulo permissions centraliza as regras de acesso.
+- Os formularios auxiliam na validacao dos dados.
+- Os models realizam a persistencia dos dados.
+- Os templates apresentam as informacoes ao usuario.
+
+## 12. Revisao e integracao
+
+As alteracoes foram revisadas e aprovadas por Caua,
+sendo integradas a branch main por meio do Pull Request #30.
+
+Os testes de sistema das historias US08, US09 e US10
+foram aprimorados e executados com sucesso.
+
+As verificacoes automatizadas do GitHub Actions
+tambem foram aprovadas.
+
